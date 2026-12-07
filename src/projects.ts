@@ -37,45 +37,56 @@ export const PROJECTS: Project[] = [
     summary: 'A Kubernetes operator for UniFi.',
     description:
       'A Kubernetes operator for UniFi. Describe your network as custom resources, commit them to Git, and let the operator keep the controller in line.',
-    chips: ['unifi.vcc.sh/v1alpha1', '[LICENSE]'],
+    chips: ['network.unifi.vcc.sh/v1alpha1', 'Apache-2.0'],
     features: [
-      '[FEATURE ONE, e.g. the first resource the operator manages]',
-      '[FEATURE TWO]',
-      '[FEATURE THREE]',
+      'Networks, Wi-Fi, firewall zones and policies, ACLs, DNS policies and traffic lists as custom resources, with Crossplane-style management and deletion policies.',
+      'Adopt an existing site: unifictl exports every object as YAML and imports it as resources that take ownership without changing anything.',
+      'Prometheus metrics, a Grafana dashboard and alert rules ship in the chart, each behind a flag.',
     ],
-    sourceUrl: 'https://github.com/orgs/vcc-sh/',
-    // No published docs yet, so this stays on the page.
-    docsUrl: '#install-unifi-operator',
+    sourceUrl: 'https://github.com/vcc-sh/unifi-operator',
+    docsUrl: 'https://vcc-sh.github.io/unifi-operator/',
     disclaimer:
       'Not affiliated with or endorsed by Ubiquiti. UniFi is a trademark of Ubiquiti Inc.',
     snippets: [
       {
         id: 'helm',
         label: 'helm',
-        note: 'Replace [ORG] with the GitHub org.',
+        note: 'Installs the CRDs, RBAC and the operator. Add --version to pin a release.',
         code: `helm install unifi-operator \\
-  oci://ghcr.io/[ORG]/charts/unifi-operator \\
+  oci://ghcr.io/vcc-sh/charts/unifi-operator \\
   --namespace unifi-system \\
   --create-namespace`,
       },
       {
         id: 'kubectl',
         label: 'kubectl',
-        note: 'Replace [ORG] with the GitHub org.',
+        note: 'The same install without Helm, from the latest release.',
         code: `kubectl apply -f \\
-  https://github.com/[ORG]/unifi-operator/\\
-  releases/latest/download/install.yaml`,
+  https://github.com/vcc-sh/unifi-operator/releases/latest/download/install.yaml`,
       },
       {
         id: 'resource',
-        label: 'resource.yaml',
-        note: 'Placeholder shape. Swap in a real resource.',
-        code: `apiVersion: unifi.vcc.sh/v1alpha1
-kind: [KIND]
+        label: 'network.yaml',
+        note: 'A VLAN the operator creates on the console and keeps in line.',
+        code: `apiVersion: network.unifi.vcc.sh/v1alpha1
+kind: Network
 metadata:
-  name: example
+  name: iot
+  namespace: unifi-system
 spec:
-  # [YOUR SPEC]`,
+  forProvider:
+    name: IoT
+    management: GATEWAY
+    vlanId: 30
+    isolationEnabled: true
+    ipv4Configuration:
+      hostIpAddress: 10.0.30.1
+      prefixLength: 24
+      dhcpConfiguration:
+        mode: SERVER
+        ipAddressRange:
+          start: 10.0.30.100
+          stop: 10.0.30.250`,
       },
     ],
   },
