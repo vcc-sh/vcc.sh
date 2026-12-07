@@ -364,9 +364,21 @@ h2 {
 }
 
 .tap-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 22px;
+}
+
+.tap-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
 }
 
 .tap-body {

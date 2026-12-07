@@ -34,7 +34,10 @@ export function Hero() {
             <li key={project.id} className="tap">
               <span className="tap-drop" aria-hidden="true" />
               <a href={`#${project.id}`} className="tap-card">
-                <div className="tap-title">{project.name}</div>
+                <div className="tap-title">
+                  <span className="tap-dot" aria-hidden="true" />
+                  {project.name}
+                </div>
                 <div className="tap-body">{project.summary}</div>
               </a>
             </li>
