@@ -326,8 +326,16 @@ h2 {
   margin: -9px 0 0;
   padding: 0 22px 0 44px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  /* Three fixed tracks, so a lone card keeps the width it has with three and
+     leaves room on the rail for the next ones. Narrow screens stack them. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0 16px;
+}
+
+@media (max-width: 800px) {
+  .rail-taps {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .tap {
