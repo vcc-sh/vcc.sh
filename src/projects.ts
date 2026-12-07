@@ -33,7 +33,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'unifi-operator',
     name: 'unifi-operator',
-    label: 'Kubernetes operator',
+    label: 'Kubernetes Operator',
     summary: 'A Kubernetes operator for UniFi.',
     description:
       'A Kubernetes operator for UniFi. Describe your network as custom resources, commit them to Git, and let the operator keep the controller in line.',
