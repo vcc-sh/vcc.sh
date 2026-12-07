@@ -222,6 +222,11 @@ h2 {
   min-height: 44px;
 }
 
+.brand-mark {
+  flex: none;
+  display: block;
+}
+
 .nav {
   display: flex;
   flex-wrap: wrap;
