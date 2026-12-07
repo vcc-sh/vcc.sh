@@ -81,15 +81,4 @@ spec:
   },
 ]
 
-// Unlit cards after the real projects: what is coming, and the open invitation.
-// They have no section, so they are not links.
-export const UPCOMING = [
-  { tag: 'TAP 02', title: '[NEXT PROJECT]', body: '[One line on what it does]' },
-  {
-    tag: 'OPEN TAP',
-    title: 'Yours?',
-    body: 'Issues and pull requests are welcome on every project.',
-  },
-]
-
 export const installAnchor = (project: Project) => `install-${project.id}`

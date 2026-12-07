@@ -1,5 +1,5 @@
 import { GITHUB_URL } from '../links.ts'
-import { installAnchor, PROJECTS, UPCOMING } from '../projects.ts'
+import { installAnchor, PROJECTS } from '../projects.ts'
 
 export function Hero() {
   const first = PROJECTS[0]
@@ -41,19 +41,6 @@ export function Hero() {
                 <div className="tap-title">{project.name}</div>
                 <div className="tap-body">{project.summary}</div>
               </a>
-            </li>
-          ))}
-          {UPCOMING.map((tap) => (
-            <li key={tap.tag} className="tap">
-              <span className="tap-drop" aria-hidden="true" />
-              <div className="tap-card">
-                <div className="tap-tag">
-                  <span className="tap-dot" aria-hidden="true" />
-                  {tap.tag}
-                </div>
-                <div className="tap-title">{tap.title}</div>
-                <div className="tap-body">{tap.body}</div>
-              </div>
             </li>
           ))}
         </ul>
