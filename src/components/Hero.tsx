@@ -36,7 +36,7 @@ export function Hero() {
               <a href={`#${project.id}`} className="tap-card">
                 <div className="tap-tag">
                   <span className="tap-dot" aria-hidden="true" />
-                  TAP {String(index + 1).padStart(2, '0')} / LIVE
+                  {String(index + 1).padStart(2, '0')} / LIVE
                 </div>
                 <div className="tap-title">{project.name}</div>
                 <div className="tap-body">{project.summary}</div>
