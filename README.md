@@ -16,13 +16,13 @@ Node is pinned in `.node-version`; CI and Cloudflare's builds both read it.
 
 ### Where things live
 
-- `src/style.css` holds the five colour schemes, each in a light and a dark
-  tone, as CSS custom properties selected by `data-scheme` and `data-theme` on
-  `<html>`.
-- `index.html` and `public/404.html` each carry a small inline script that
-  applies the visitor's saved scheme before first paint. They repeat the scheme
-  ids and storage key from `src/theme.ts` and `src/hooks/useTheme.ts`, so
-  change them together.
+- `src/style.css` defines five colour schemes (`amber`, `phosphor`,
+  `blueprint`, `copper`, `ultraviolet`), each in a light and a dark tone, as
+  CSS custom properties.
+- The site ships the `amber` scheme. To change it, edit the `data-scheme`
+  attribute on `<html>` in both `index.html` and `public/404.html`.
+- Light or dark follows the visitor's system setting. A small inline script in
+  each of those two files applies it before first paint.
 - Copy in square brackets, such as `[LICENSE]` or `[FEATURE ONE]`, is a
   placeholder waiting on real project details. `grep -rn '\[[A-Z]' src` lists
   them.

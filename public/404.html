@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- data-scheme picks the colour scheme; see the top of src/style.css. -->
+<html lang="en" data-scheme="amber">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -111,21 +112,10 @@
 <body>
 <script>
   ;(function () {
-    // Mirrors the bootstrap in index.html so the error page does not flash the
-    // wrong palette at someone who has already chosen one.
-    var schemes = ['amber', 'phosphor', 'blueprint', 'copper', 'ultraviolet']
-    var scheme = 'amber'
-    var mode = 'system'
-    try {
-      var saved = JSON.parse(localStorage.getItem('vcc-theme') || '{}')
-      if (schemes.indexOf(saved.scheme) !== -1) scheme = saved.scheme
-      if (saved.mode === 'light' || saved.mode === 'dark') mode = saved.mode
-    } catch (e) {}
-    if (mode === 'system') {
-      mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-    }
-    document.documentElement.dataset.scheme = scheme
-    document.documentElement.dataset.theme = mode
+    // Runs before first paint so a visitor who prefers light never sees the
+    // dark palette flash first. public/404.html carries the same script.
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   })()
 </script>
 <a href="/" class="brand"><span class="led" aria-hidden="true"></span>vcc.sh</a>
