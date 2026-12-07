@@ -363,26 +363,22 @@ h2 {
   text-decoration: none;
 }
 
-.tap-tag {
+.tap-title {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.tap-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--line2);
-}
-
-.tap-title {
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 22px;
+}
+
+.tap-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
 }
 
 .tap-body {
@@ -390,13 +386,8 @@ h2 {
   color: var(--sub);
 }
 
-.tap-live .tap-drop { background: var(--accent); }
-.tap-live .tap-card { border: 1px solid var(--accent); }
-.tap-live .tap-dot {
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
-}
-
+.tap .tap-drop { background: var(--accent); }
+.tap .tap-card { border: 1px solid var(--accent); }
 /* ---------------------------------------------------------------------------
    Sections
 --------------------------------------------------------------------------- */
