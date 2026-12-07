@@ -7,11 +7,11 @@ export function Hero() {
   return (
     <section id="top" className="hero container">
       <div className="hero-copy">
-        <div className="eyebrow eyebrow-accent">Open-source supply rail</div>
+        <div className="eyebrow eyebrow-accent">Open-source infrastructure tools</div>
         <h1>Put power to your projects.</h1>
         <p className="lede">
-          vcc.sh is the rail that open-source infrastructure tools hang off. The first one on it is
-          unifi-operator, which lets you manage a UniFi network from Kubernetes.
+          vcc.sh publishes open-source tools for running infrastructure from Kubernetes. The first is
+          unifi-operator, which manages a UniFi network as custom resources.
         </p>
         <div className="actions">
           <a href={`#${installAnchor(first)}`} className="button button-primary">
@@ -23,7 +23,7 @@ export function Hero() {
         </div>
       </div>
 
-      <nav id="rail" className="rail" aria-label="Projects on the rail">
+      <nav id="rail" className="rail" aria-label="Projects">
         <div className="rail-line">
           <span>VCC</span>
           <span className="rail-trace" aria-hidden="true" />
