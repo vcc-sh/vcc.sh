@@ -1,0 +1,17 @@
+// Cloudflare builds this repo itself (Workers Builds, connected to GitHub) and
+// serves the Vite output as static assets. There is no Worker script: every
+// request is answered straight from dist/.
+{
+  // Must match the project name in the Cloudflare dashboard, or the build fails.
+  "name": "vcc-sh",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Serve public/404.html with a 404 status for unknown paths. The site has
+    // no client-side routes, so nothing should fall back to index.html.
+    "not_found_handling": "404-page"
+  },
+  // Required by `wrangler preview`, which Cloudflare runs for every
+  // non-production branch. Empty on purpose: previews use the settings above.
+  "previews": {}
+}

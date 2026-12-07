@@ -1,0 +1,62 @@
+# vcc.sh
+
+The public vcc.sh website, served at [vcc.sh](https://vcc.sh). A static
+React + TypeScript site built with Vite.
+
+## Development
+
+```sh
+npm ci
+npm run dev      # local dev server
+npm run build    # type-check and build into dist/
+npx eslint .     # lint
+```
+
+Node is pinned in `.node-version`; CI and Cloudflare's builds both read it.
+
+### Where things live
+
+- `src/style.css` holds the five colour schemes, each in a light and a dark
+  tone, as CSS custom properties selected by `data-scheme` and `data-theme` on
+  `<html>`.
+- `index.html` and `public/404.html` each carry a small inline script that
+  applies the visitor's saved scheme before first paint. They repeat the scheme
+  ids and storage key from `src/theme.ts` and `src/hooks/useTheme.ts`, so
+  change them together.
+- Copy in square brackets, such as `[LICENSE]` or `[FEATURE ONE]`, is a
+  placeholder waiting on real project details. `grep -rn '\[[A-Z]' src` lists
+  them.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, `tsc -b` and the build on
+every pull request and on pushes to `master`. Lint is advisory and does not
+block.
+
+## Deployments
+
+Cloudflare builds and deploys the site straight from this repository, so there
+are no Cloudflare credentials in GitHub. The site is a Worker serving static
+assets, configured in `wrangler.jsonc`; response headers come from
+`public/_headers`.
+
+- **Production:** every push to `master` deploys to `vcc.sh`.
+- **Previews:** every other branch gets its own preview, rebuilt on each push
+  and removed when the branch is deleted.
+
+### Preview deployments
+
+A branch's preview lives at:
+
+```
+https://<branch>-vcc-sh.<account-subdomain>.workers.dev
+```
+
+Characters that cannot appear in a hostname, such as `/`, are replaced, so
+prefer short branch names made of lowercase letters, digits and dashes.
+
+Previews require signing in with a GitHub account that is a member of the
+`vcc-sh` organisation. They are not indexed by search engines.
+
+A branch must contain `wrangler.jsonc` with its `previews` block for the preview
+build to succeed, so branch from an up-to-date `master`.

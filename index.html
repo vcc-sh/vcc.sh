@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vcc.sh — Put power to your projects</title>
+<meta name="description" content="vcc.sh is the rail that open-source infrastructure tools hang off. The first one on it is unifi-operator, which lets you manage a UniFi network from Kubernetes.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<script>
+  ;(function () {
+    // Runs before first paint so a returning visitor never sees the default
+    // scheme flash before their saved one. Mirrors src/hooks/useTheme.ts and
+    // public/404.html: change the storage key or the id lists in all three.
+    var schemes = ['amber', 'phosphor', 'blueprint', 'copper', 'ultraviolet']
+    var scheme = 'amber'
+    var mode = 'system'
+    try {
+      var saved = JSON.parse(localStorage.getItem('vcc-theme') || '{}')
+      if (schemes.indexOf(saved.scheme) !== -1) scheme = saved.scheme
+      if (saved.mode === 'light' || saved.mode === 'dark') mode = saved.mode
+    } catch (e) {}
+    if (mode === 'system') {
+      mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    document.documentElement.dataset.scheme = scheme
+    document.documentElement.dataset.theme = mode
+  })()
+</script>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

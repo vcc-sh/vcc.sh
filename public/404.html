@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page not found — vcc.sh</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="robots" content="noindex">
+<!--
+  Cloudflare serves this file, with a 404 status, for any path that does not
+  match a built asset (not_found_handling in wrangler.jsonc).
+
+  Deliberately self-contained: no hashed bundle references (they change every
+  build, and a stale reference here would break the one page that has to work
+  when something is already wrong) and no webfont request. The font stacks name
+  the site's faces first so a returning visitor with them cached gets the
+  site's typography, and everyone else gets a clean system fallback.
+
+  The tokens below are the subset of src/style.css this page uses. They are
+  copies and will not follow if the palette there changes.
+-->
+<style>
+  :root {
+    color-scheme: dark;
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-body: Inter, system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --bg: #0d100f; --line2: #3a4540; --text: #e8ece8; --sub: #b4beb8; --dim: #6f7a74;
+    --accent: #ffb224;
+  }
+  :root[data-theme='light'] { color-scheme: light; }
+
+  :root[data-scheme='amber'][data-theme='light'] { --bg: #f6f4ee; --line2: #c4bfb0; --text: #1a1c1a; --sub: #45493f; --dim: #8a8e82; --accent: #8f5a00; }
+  :root[data-scheme='phosphor'][data-theme='dark'] { --bg: #0a0f0c; --line2: #334239; --text: #e4ede6; --sub: #afc0b4; --dim: #66786c; --accent: #5ce08a; }
+  :root[data-scheme='phosphor'][data-theme='light'] { --bg: #f2f6f1; --line2: #b7c4b7; --text: #141a15; --sub: #3f4a41; --dim: #869285; --accent: #1b6e3c; }
+  :root[data-scheme='blueprint'][data-theme='dark'] { --bg: #0b1018; --line2: #344460; --text: #e6ecf5; --sub: #b0bccf; --dim: #68768c; --accent: #6cb6ff; }
+  :root[data-scheme='blueprint'][data-theme='light'] { --bg: #f3f6fa; --line2: #b4c0d0; --text: #131a24; --sub: #3d4858; --dim: #8490a0; --accent: #0b5cad; }
+  :root[data-scheme='copper'][data-theme='dark'] { --bg: #120e0c; --line2: #4a3a33; --text: #f0e9e4; --sub: #c7b9b0; --dim: #7c6e66; --accent: #f0875a; }
+  :root[data-scheme='copper'][data-theme='light'] { --bg: #f8f3ee; --line2: #cdbdb0; --text: #1f1815; --sub: #4f423b; --dim: #96877e; --accent: #a6431a; }
+  :root[data-scheme='ultraviolet'][data-theme='dark'] { --bg: #0f0d14; --line2: #403854; --text: #ece8f4; --sub: #bdb5ce; --dim: #736a88; --accent: #b79bff; }
+  :root[data-scheme='ultraviolet'][data-theme='light'] { --bg: #f6f4fa; --line2: #c0b8d2; --text: #18151f; --sub: #453f54; --dim: #8d869d; --accent: #5b3db8; }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    text-align: center;
+  }
+
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-bottom: 48px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 18px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  /* Unlit: there is nothing on the rail at this address. */
+  .led { width: 10px; height: 10px; border-radius: 50%; background: var(--line2); }
+
+  .reading {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: clamp(4rem, 14vw, 7rem);
+    line-height: 1;
+    color: var(--dim);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    letter-spacing: -0.01em;
+    margin: 24px 0 12px;
+  }
+
+  p { color: var(--sub); max-width: 34rem; }
+
+  .home {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    margin-top: 36px;
+    padding: 0 22px;
+    border-radius: 6px;
+    border: 1px solid var(--line2);
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .home:hover { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<script>
+  ;(function () {
+    // Mirrors the bootstrap in index.html so the error page does not flash the
+    // wrong palette at someone who has already chosen one.
+    var schemes = ['amber', 'phosphor', 'blueprint', 'copper', 'ultraviolet']
+    var scheme = 'amber'
+    var mode = 'system'
+    try {
+      var saved = JSON.parse(localStorage.getItem('vcc-theme') || '{}')
+      if (schemes.indexOf(saved.scheme) !== -1) scheme = saved.scheme
+      if (saved.mode === 'light' || saved.mode === 'dark') mode = saved.mode
+    } catch (e) {}
+    if (mode === 'system') {
+      mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    document.documentElement.dataset.scheme = scheme
+    document.documentElement.dataset.theme = mode
+  })()
+</script>
+<a href="/" class="brand"><span class="led" aria-hidden="true"></span>vcc.sh</a>
+<main>
+  <div class="reading">404</div>
+  <h1>Nothing on the rail here</h1>
+  <p>The link may be out of date, or the address mistyped.</p>
+  <a href="/" class="home">Back to the homepage</a>
+</main>
+</body>
+</html>

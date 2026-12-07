@@ -1,0 +1,41 @@
+# Applied by Cloudflare to the static assets it serves from dist/.
+#
+# Every matching rule applies cumulatively: the specific rules below add to the
+# /* set rather than replacing it, so nothing has to be repeated.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'none'
+  # No includeSubDomains and no preload (delisting takes months). Declared here
+  # rather than through the dashboard's SSL/TLS -> Edge Certificates -> HSTS
+  # toggle: enabling both emits the header twice. Turn that toggle on only if
+  # this line is removed.
+  Strict-Transport-Security: max-age=31536000
+
+# Vite emits these with a content hash in the filename, so a year-long pin is
+# safe. Scoped to /assets/ on purpose -- files copied verbatim out of public/
+# are NOT hashed and must never be immutable.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Copied verbatim out of public/, so the filename never changes when the
+# contents do. A day is long enough to be worth caching and short enough that a
+# replaced icon reaches returning visitors.
+/favicon.svg
+  Cache-Control: public, max-age=86400
+
+# index.html references the immutable bundles above, so a stale copy after a
+# redeploy points at hashed files that no longer exist and the page renders
+# blank. Both paths are listed because "/" is served from index.html but
+# matches only the "/" rule.
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+# Same reasoning as index.html: an error page pinned in a cache outlives the
+# error it was reporting.
+/404.html
+  Cache-Control: no-cache
