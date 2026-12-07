@@ -2,8 +2,13 @@
    Tokens
 
    Two attributes on <html> pick the palette: data-scheme (which accent family)
-   and data-theme (light or dark). Both are set before first paint by the
-   script in index.html and kept current by src/hooks/useTheme.ts.
+   and data-theme (light or dark).
+
+   data-scheme is written by hand in index.html and public/404.html. The site
+   ships Amber Rail; to switch, set it there to any scheme defined below
+   (amber, phosphor, blueprint, copper, ultraviolet). data-theme follows the
+   visitor's system preference: the script in index.html sets it before first
+   paint and src/hooks/useSystemTheme.ts keeps it current.
 
    :root carries Amber Rail / dark, which is also what renders if that script
    never runs. public/404.html holds a copy of the subset it needs.
@@ -16,8 +21,7 @@
   --font-body: Inter, system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* Each scheme's accent in the current tone. The picker shows all five at
-     once, so they are tokens of their own rather than only --accent. */
+  /* Each scheme's accent in the current tone. */
   --sw-amber: #ffb224;
   --sw-phosphor: #5ce08a;
   --sw-blueprint: #6cb6ff;
@@ -233,93 +237,6 @@ h2 {
   padding: 10px 14px;
   min-height: 24px;
   color: var(--sub);
-}
-
-/* ---------------------------------------------------------------------------
-   Scheme and mode picker
---------------------------------------------------------------------------- */
-
-.themebar {
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-}
-
-.themebar-inner {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 32px;
-}
-
-.themebar-group {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.themebar-schemes { flex-wrap: wrap; }
-
-.themebar-label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  margin-right: 8px;
-}
-
-.themebar-current {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  margin-left: 8px;
-}
-
-.swatch {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: none;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.swatch span {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px transparent;
-}
-
-.swatch[aria-checked='true'] span {
-  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text);
-}
-
-.swatch[data-swatch='amber'] span { background: var(--sw-amber); }
-.swatch[data-swatch='phosphor'] span { background: var(--sw-phosphor); }
-.swatch[data-swatch='blueprint'] span { background: var(--sw-blueprint); }
-.swatch[data-swatch='copper'] span { background: var(--sw-copper); }
-.swatch[data-swatch='ultraviolet'] span { background: var(--sw-ultraviolet); }
-
-.mode {
-  min-height: 44px;
-  padding: 0 14px;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.mode[aria-checked='true'] {
-  background: var(--bg);
-  border-color: var(--line2);
-  color: var(--text);
 }
 
 /* ---------------------------------------------------------------------------
