@@ -62,8 +62,7 @@ export const PROJECTS: Project[] = [
         label: 'kubectl',
         note: 'The same install without Helm, from the latest release.',
         code: `kubectl apply -f \\
-  https://github.com/vcc-sh/unifi-operator/\\
-  releases/latest/download/install.yaml`,
+  https://github.com/vcc-sh/unifi-operator/releases/latest/download/install.yaml`,
       },
       {
         id: 'resource',
