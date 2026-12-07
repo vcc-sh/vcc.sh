@@ -1,35 +1,26 @@
-import { GITHUB_URL } from '../links.ts'
+import { PROJECTS } from '../projects.ts'
 import { InstallPanel } from './InstallPanel.tsx'
 
-// Bracketed entries are placeholders carried over from the design; replace
-// them as unifi-operator's details are settled.
-const FEATURES = [
-  '[FEATURE ONE, e.g. the first resource the operator manages]',
-  '[FEATURE TWO]',
-  '[FEATURE THREE]',
-]
-
-export function Projects({ powered }: { powered: boolean }) {
-  return (
-    <section id="projects" className="band">
+export function Projects() {
+  return PROJECTS.map((project) => (
+    <section key={project.id} id={project.id} className="band">
       <div className="container band-inner">
         <div className="section-head">
-          <div className="eyebrow">01 / FIRST RELEASE</div>
-          <h2>unifi-operator</h2>
+          <div className="eyebrow">{project.label}</div>
+          <h2>{project.name}</h2>
         </div>
         <div className="project">
           <div className="project-copy">
-            <p className="project-lede">
-              A Kubernetes operator for UniFi. Describe your network as custom resources, commit
-              them to Git, and let the operator keep the controller in line.
-            </p>
+            <p className="project-lede">{project.description}</p>
             <div className="chips">
-              <span className="chip">unifi.vcc.sh/v1alpha1</span>
-              <span className="chip">[LICENSE]</span>
-              <span className="chip chip-status">{powered ? 'powered' : 'no power'}</span>
+              {project.chips.map((chip) => (
+                <span key={chip} className="chip">
+                  {chip}
+                </span>
+              ))}
             </div>
             <ul className="features">
-              {FEATURES.map((feature) => (
+              {project.features.map((feature) => (
                 <li key={feature}>
                   <span className="features-mark" aria-hidden="true">
                     +
@@ -39,16 +30,14 @@ export function Projects({ powered }: { powered: boolean }) {
               ))}
             </ul>
             <div className="project-links">
-              <a href={GITHUB_URL}>Source on GitHub</a>
-              <a href="#install">Read the docs</a>
+              <a href={project.sourceUrl}>Source on GitHub</a>
+              <a href={project.docsUrl}>Read the docs</a>
             </div>
-            <p className="fineprint">
-              Not affiliated with or endorsed by Ubiquiti. UniFi is a trademark of Ubiquiti Inc.
-            </p>
+            {project.disclaimer && <p className="fineprint">{project.disclaimer}</p>}
           </div>
-          <InstallPanel />
+          <InstallPanel project={project} />
         </div>
       </div>
     </section>
-  )
+  ))
 }

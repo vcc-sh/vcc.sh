@@ -16,6 +16,8 @@ Node is pinned in `.node-version`; CI and Cloudflare's builds both read it.
 
 ### Where things live
 
+- `src/projects.ts` lists the projects. Adding an entry there creates both the
+  project's card on the rail in the hero and the section that card links to.
 - `src/style.css` defines five colour schemes (`amber`, `phosphor`,
   `blueprint`, `copper`, `ultraviolet`), each in a light and a dark tone, as
   CSS custom properties.

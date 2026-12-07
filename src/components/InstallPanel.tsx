@@ -1,45 +1,14 @@
 import { useState } from 'react'
+import { installAnchor, type Project } from '../projects.ts'
 
-// [ORG], [KIND] and [YOUR SPEC] are placeholders carried over from the design.
-const SNIPPETS = [
-  {
-    id: 'helm',
-    label: 'helm',
-    note: 'Replace [ORG] with the GitHub org.',
-    code: `helm install unifi-operator \\
-  oci://ghcr.io/[ORG]/charts/unifi-operator \\
-  --namespace unifi-system \\
-  --create-namespace`,
-  },
-  {
-    id: 'kubectl',
-    label: 'kubectl',
-    note: 'Replace [ORG] with the GitHub org.',
-    code: `kubectl apply -f \\
-  https://github.com/[ORG]/unifi-operator/\\
-  releases/latest/download/install.yaml`,
-  },
-  {
-    id: 'resource',
-    label: 'resource.yaml',
-    note: 'Placeholder shape. Swap in a real resource.',
-    code: `apiVersion: unifi.vcc.sh/v1alpha1
-kind: [KIND]
-metadata:
-  name: example
-spec:
-  # [YOUR SPEC]`,
-  },
-] as const
-
-type SnippetId = (typeof SNIPPETS)[number]['id']
-
-export function InstallPanel() {
-  const [active, setActive] = useState<SnippetId>('helm')
+export function InstallPanel({ project }: { project: Project }) {
+  const { snippets } = project
+  const anchor = installAnchor(project)
+  const [active, setActive] = useState(snippets[0].id)
   // Remembering which snippet was copied, rather than a bare flag, means the
   // button reads "Copy" again as soon as another tab is opened.
-  const [copied, setCopied] = useState<SnippetId | null>(null)
-  const current = SNIPPETS.find((snippet) => snippet.id === active) ?? SNIPPETS[0]
+  const [copied, setCopied] = useState<string | null>(null)
+  const current = snippets.find((snippet) => snippet.id === active) ?? snippets[0]
 
   const copy = () => {
     navigator.clipboard.writeText(current.code).then(
@@ -49,16 +18,16 @@ export function InstallPanel() {
   }
 
   return (
-    <div id="install" className="install panel">
-      <div className="tabs" role="tablist" aria-label="Install method">
-        {SNIPPETS.map((snippet) => (
+    <div id={anchor} className="install panel">
+      <div className="tabs" role="tablist" aria-label={`Install ${project.name}`}>
+        {snippets.map((snippet) => (
           <button
             key={snippet.id}
             type="button"
             role="tab"
-            id={`tab-${snippet.id}`}
+            id={`${anchor}-tab-${snippet.id}`}
             aria-selected={snippet.id === active}
-            aria-controls="install-panel"
+            aria-controls={`${anchor}-panel`}
             className="tab"
             onClick={() => setActive(snippet.id)}
           >
@@ -67,9 +36,9 @@ export function InstallPanel() {
         ))}
       </div>
       <div
-        id="install-panel"
+        id={`${anchor}-panel`}
         role="tabpanel"
-        aria-labelledby={`tab-${current.id}`}
+        aria-labelledby={`${anchor}-tab-${current.id}`}
         className="install-code"
       >
         <pre>{current.code}</pre>
