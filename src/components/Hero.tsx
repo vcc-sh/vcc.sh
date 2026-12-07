@@ -10,7 +10,7 @@ export function Hero() {
         <div className="eyebrow eyebrow-accent">Open-source infrastructure tools</div>
         <h1>Put power to your projects.</h1>
         <p className="lede">
-          vcc.sh publishes open-source tools for running infrastructure from Kubernetes. The first is
+          We publish open-source tools for running infrastructure from Kubernetes. The first is
           unifi-operator, which manages a UniFi network as custom resources.
         </p>
         <div className="actions">
