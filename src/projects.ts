@@ -86,19 +86,26 @@ metadata:
   name: iot
   namespace: unifi-system
 spec:
+  managementPolicies: ["*"]
   forProvider:
     name: IoT
+    enabled: true
     management: GATEWAY
     vlanId: 30
     isolationEnabled: true
+    internetAccessEnabled: true
+    mdnsForwardingEnabled: true
+    zoneRef: { name: iot }
     ipv4Configuration:
+      autoScaleEnabled: false
       hostIpAddress: 10.0.30.1
       prefixLength: 24
       dhcpConfiguration:
         mode: SERVER
-        ipAddressRange:
-          start: 10.0.30.100
-          stop: 10.0.30.250`,
+        ipAddressRange: { start: 10.0.30.100, stop: 10.0.30.250 }
+        leaseTimeSeconds: 86400
+        pingConflictDetectionEnabled: true
+        dnsServerIpAddressesOverride: [10.0.30.1]`,
       },
     ],
   },
