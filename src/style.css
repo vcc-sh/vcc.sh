@@ -185,17 +185,12 @@ h2 {
   color: var(--muted);
 }
 
-/* The indicator light. Lit or dark with everything else under .page. */
+/* The indicator light. */
 .led {
   width: 10px;
   height: 10px;
   flex: none;
   border-radius: 50%;
-  background: var(--line2);
-  transition: all 0.3s;
-}
-
-[data-power='on'] .led {
   background: var(--accent);
   box-shadow: 0 0 12px var(--accent);
 }
@@ -203,6 +198,8 @@ h2 {
 /* ---------------------------------------------------------------------------
    Header
 --------------------------------------------------------------------------- */
+
+.header-band { border-bottom: 1px solid var(--line); }
 
 .header {
   padding-top: 20px;
@@ -244,24 +241,23 @@ h2 {
 --------------------------------------------------------------------------- */
 
 .hero {
-  padding-top: 56px;
-  padding-bottom: 72px;
+  padding-top: 72px;
+  padding-bottom: 88px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 48px;
-  align-items: center;
+  flex-direction: column;
+  gap: 56px;
 }
 
+.hero h1 { font-size: clamp(40px, 7vw, 92px); }
+
 .hero-copy {
-  flex: 999 1 520px;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
 .lede {
-  max-width: 540px;
+  max-width: 620px;
   font-size: 19px;
   color: var(--sub);
 }
@@ -293,47 +289,13 @@ h2 {
   font-weight: 500;
 }
 
+/* The rail: one lit line with a card hanging off it per project. Cards come
+   from src/projects.ts. */
 .rail {
-  flex: 1 1 340px;
-  min-width: 0;
-  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.rail-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-}
-
-[data-power='on'] .rail-state { color: var(--accent); }
-
-.rail-reading {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-family: var(--font-mono);
-}
-
-.rail-volts {
-  font-size: 52px;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--dim);
-  transition: color 0.3s;
-}
-
-[data-power='on'] .rail-volts { color: var(--text); }
-
-.rail-unit {
-  font-size: 18px;
-  color: var(--muted);
+  /* Keeps the rail clear of the top edge when the Projects link lands here. */
+  scroll-margin-top: 24px;
 }
 
 .rail-line {
@@ -348,51 +310,79 @@ h2 {
 .rail-trace {
   flex: 1;
   height: 2px;
-  background: var(--line2);
-  transition: all 0.3s;
-}
-
-[data-power='on'] .rail-trace {
   background: var(--accent);
   box-shadow: 0 0 10px var(--accent);
 }
 
-.rail-switch {
+.rail-taps {
+  list-style: none;
+  /* The side padding lines the drops up under the trace, clear of the "VCC"
+     label and the LED; the negative margin starts them at the trace itself. */
+  margin: -9px 0 0;
+  padding: 0 22px 0 44px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 16px;
+}
+
+.tap {
+  display: flex;
+  flex-direction: column;
+}
+
+.tap-drop {
+  width: 2px;
+  height: 36px;
+  margin-left: 28px;
+  background: var(--line2);
+}
+
+/* flex: 1 makes every card in a row as tall as the tallest one. */
+.tap-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 24px;
+  background: var(--panel);
+  border: 1px dashed var(--line2);
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.tap-tag {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 56px;
-  padding: 0 16px;
-  background: var(--bg);
-  border: 1px solid var(--line2);
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 500;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
 }
 
-.rail-track {
-  width: 56px;
-  height: 28px;
-  flex: none;
-  border-radius: 14px;
-  background: var(--dim);
-  padding: 3px;
-  transition: background 0.25s;
-}
-
-.rail-knob {
-  display: block;
-  width: 22px;
-  height: 22px;
+.tap-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--bg);
-  transition: transform 0.25s;
+  background: var(--line2);
 }
 
-[data-power='on'] .rail-track { background: var(--accent); }
-[data-power='on'] .rail-knob { transform: translateX(28px); }
+.tap-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 22px;
+}
+
+.tap-body {
+  font-size: 15px;
+  color: var(--sub);
+}
+
+.tap-live .tap-drop { background: var(--accent); }
+.tap-live .tap-card { border: 1px solid var(--accent); }
+.tap-live .tap-dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
 
 /* ---------------------------------------------------------------------------
    Sections
@@ -447,16 +437,6 @@ h2 {
   border: 1px solid var(--line2);
   border-radius: 4px;
   color: var(--sub);
-}
-
-.chip-status {
-  color: var(--muted);
-  transition: all 0.3s;
-}
-
-[data-power='on'] .chip-status {
-  color: var(--accent);
-  border-color: var(--accent);
 }
 
 .features {
@@ -561,40 +541,8 @@ h2 {
 }
 
 /* ---------------------------------------------------------------------------
-   Roadmap and footer
+   Footer
 --------------------------------------------------------------------------- */
-
-.taps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-}
-
-.tap {
-  border: 1px dashed var(--line2);
-  border-radius: 10px;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.tap-tag {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.tap-title {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 20px;
-}
-
-.tap-body {
-  color: var(--muted);
-  font-size: 15px;
-}
 
 .footer {
   padding-top: 32px;
