@@ -40,7 +40,7 @@ are no Cloudflare credentials in GitHub. The site is a Worker serving static
 assets, configured in `wrangler.jsonc`; response headers come from
 `public/_headers`.
 
-- **Production:** every push to `master` deploys to `vcc.sh`.
+- **Production:** every push to `master` deploys to `vcc.sh` and `www.vcc.sh`.
 - **Previews:** every other branch gets its own preview, rebuilt on each push
   and removed when the branch is deleted.
 
@@ -49,9 +49,11 @@ assets, configured in `wrangler.jsonc`; response headers come from
 A branch's preview lives at:
 
 ```
-https://<branch>-vcc-sh.<account-subdomain>.workers.dev
+https://<branch>-vcc-sh.cloudflare-n7ts5.workers.dev
 ```
 
+For example, `new-pricing` is at
+`https://new-pricing-vcc-sh.cloudflare-n7ts5.workers.dev`.
 Characters that cannot appear in a hostname, such as `/`, are replaced, so
 prefer short branch names made of lowercase letters, digits and dashes.
 
