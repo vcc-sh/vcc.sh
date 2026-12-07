@@ -58,6 +58,18 @@ export const PROJECTS: Project[] = [
   --create-namespace`,
       },
       {
+        id: 'monitoring',
+        label: 'helm + monitoring',
+        note: 'The same install with the ServiceMonitor, Grafana dashboard and alert rules the chart ships. Needs the Prometheus Operator CRDs (kube-prometheus-stack).',
+        code: `helm install unifi-operator \\
+  oci://ghcr.io/vcc-sh/charts/unifi-operator \\
+  --namespace unifi-system \\
+  --create-namespace \\
+  --set monitoring.serviceMonitor.enabled=true \\
+  --set monitoring.dashboard.enabled=true \\
+  --set monitoring.prometheusRule.enabled=true`,
+      },
+      {
         id: 'kubectl',
         label: 'kubectl',
         note: 'The same install without Helm, from the latest release.',
