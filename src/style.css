@@ -37,7 +37,15 @@
   --muted: #9aa59f;
   --dim: #6f7a74;
   --accent: var(--sw-amber);
-  --on-accent: var(--bg);
+
+  /* The lit parts: trace, drops, dots, LED and the primary button. Dark tone
+     glows; light tone prints crisp lines and keeps the button lit. */
+  --rail: var(--accent);
+  --glow: 0 0 10px var(--rail);
+  --glow-strong: 0 0 18px var(--rail);
+  --button: var(--accent);
+  --on-button: var(--bg);
+  --selection: rgba(255, 178, 36, 0.28);
 }
 
 :root[data-theme='light'] {
@@ -50,7 +58,12 @@
   --sw-ultraviolet: #5b3db8;
 
   --panel: #ffffff;
-  --on-accent: #ffffff;
+  --rail: var(--accent);
+  --glow: none;
+  --glow-strong: none;
+  --button: var(--accent);
+  --on-button: #ffffff;
+  --selection: rgba(0, 0, 0, 0.12);
 }
 
 :root[data-scheme='phosphor'] { --accent: var(--sw-phosphor); }
@@ -61,6 +74,12 @@
 :root[data-scheme='amber'][data-theme='light'] {
   --bg: #f6f4ee; --line: #e0dcd0; --line2: #c4bfb0;
   --text: #1a1c1a; --sub: #45493f; --muted: #5f6459; --dim: #8a8e82;
+  /* Text keeps the AA-safe amber; the rail prints in a saturated one (3.1:1
+     on the background, enough for a line) and the button stays lit. */
+  --rail: #c47a00;
+  --button: #ffb224;
+  --on-button: #1a1c1a;
+  --selection: rgba(196, 122, 0, 0.22);
 }
 
 :root[data-scheme='phosphor'][data-theme='dark'] {
@@ -107,6 +126,8 @@
 
 html { scroll-behavior: smooth; }
 
+::selection { background: var(--selection); }
+
 body {
   margin: 0;
   background: var(--bg);
@@ -121,20 +142,24 @@ body {
 
 a { color: inherit; }
 a:hover { opacity: 0.8; }
+/* Buttons and cards have their own hover; they must not fade. */
+.button:hover, .tap-card:hover, .nav a:hover { opacity: 1; }
 
 button { font: inherit; cursor: pointer; }
 
 button:focus-visible,
-a:focus-visible {
-  outline: 2px solid currentColor;
+a:focus-visible,
+pre:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-h1, h2, p, ul { margin: 0; }
+h1, h2, h3, p, ul { margin: 0; }
 
 h1, h2 {
   font-family: var(--font-display);
   font-weight: 700;
+  text-wrap: balance;
 }
 
 h1 {
@@ -147,12 +172,6 @@ h2 {
   font-size: clamp(30px, 4vw, 44px);
   line-height: 1.1;
   letter-spacing: -0.01em;
-}
-
-.h2-small {
-  font-size: clamp(26px, 3.4vw, 36px);
-  line-height: 1.15;
-  letter-spacing: normal;
 }
 
 .container {
@@ -168,21 +187,26 @@ h2 {
   border-radius: 10px;
 }
 
-.eyebrow {
+/* A line of facts set in the mono face: versions, API groups, requirements. */
+.meta {
   font-family: var(--font-mono);
   font-size: 13px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.02em;
   color: var(--muted);
-}
-
-.eyebrow-accent {
-  text-transform: uppercase;
-  color: var(--accent);
 }
 
 .fineprint {
   font-size: 13px;
   color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* The indicator light. */
@@ -191,8 +215,8 @@ h2 {
   height: 10px;
   flex: none;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 12px var(--accent);
+  background: var(--rail);
+  box-shadow: var(--glow);
 }
 
 /* ---------------------------------------------------------------------------
@@ -230,15 +254,23 @@ h2 {
 .nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
   font-size: 15px;
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
   padding: 10px 14px;
-  min-height: 24px;
+  min-height: 44px;
+  border-radius: 6px;
   color: var(--sub);
+}
+
+.nav a:hover {
+  color: var(--text);
+  background: var(--panel);
 }
 
 /* ---------------------------------------------------------------------------
@@ -267,11 +299,19 @@ h2 {
   color: var(--sub);
 }
 
+.lede b {
+  font-weight: 500;
+  color: var(--text);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
 }
+
+.actions .meta { margin-left: 8px; }
 
 .button {
   display: inline-flex;
@@ -280,19 +320,25 @@ h2 {
   padding: 0 22px;
   border-radius: 6px;
   text-decoration: none;
+  transition: box-shadow 0.18s ease-out, border-color 0.18s ease-out;
 }
 
 .button-primary {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--button);
+  color: var(--on-button);
   font-weight: 600;
+  box-shadow: var(--glow);
 }
+
+.button-primary:hover { box-shadow: var(--glow-strong); }
 
 .button-secondary {
   border: 1px solid var(--line2);
   color: var(--text);
   font-weight: 500;
 }
+
+.button-secondary:hover { border-color: var(--text); }
 
 /* The rail: one lit line with a card hanging off it per project. Cards come
    from src/projects.ts. */
@@ -312,11 +358,18 @@ h2 {
   color: var(--muted);
 }
 
+.rail-label {
+  color: var(--text);
+  letter-spacing: 0.08em;
+}
+
+.rail-gloss { color: var(--dim); }
+
 .rail-trace {
   flex: 1;
   height: 2px;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
+  background: var(--rail);
+  box-shadow: var(--glow);
 }
 
 .rail-taps {
@@ -332,12 +385,6 @@ h2 {
   gap: 0 16px;
 }
 
-@media (max-width: 800px) {
-  .rail-taps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .tap {
   display: flex;
   flex-direction: column;
@@ -347,7 +394,8 @@ h2 {
   width: 2px;
   height: 36px;
   margin-left: 28px;
-  background: var(--line2);
+  background: var(--rail);
+  box-shadow: var(--glow);
 }
 
 /* flex: 1 makes every card in a row as tall as the tallest one. */
@@ -355,21 +403,26 @@ h2 {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 20px 24px;
+  gap: 10px;
+  padding: 22px 24px 20px;
   background: var(--panel);
-  border: 1px dashed var(--line2);
+  border: 1px solid var(--rail);
   border-radius: 10px;
   text-decoration: none;
+  transition: box-shadow 0.18s ease-out;
 }
+
+/* A lit thing gets brighter when touched. */
+.tap-card:hover { box-shadow: var(--glow-strong); }
 
 .tap-title {
   display: flex;
   align-items: center;
   gap: 10px;
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 700;
   font-size: 22px;
+  letter-spacing: -0.01em;
 }
 
 .tap-dot {
@@ -377,8 +430,8 @@ h2 {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
+  background: var(--rail);
+  box-shadow: var(--glow);
 }
 
 .tap-body {
@@ -386,8 +439,31 @@ h2 {
   color: var(--sub);
 }
 
-.tap .tap-drop { background: var(--accent); }
-.tap .tap-card { border: 1px solid var(--accent); }
+.tap-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.tap-status { color: var(--accent); }
+
+@media (max-width: 800px) {
+  .hero {
+    padding-top: 56px;
+    padding-bottom: 64px;
+    gap: 48px;
+  }
+  .rail-gloss { display: none; }
+  .rail-taps {
+    padding: 0 12px 0 32px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tap-drop { margin-left: 24px; }
+}
+
 /* ---------------------------------------------------------------------------
    Sections
 --------------------------------------------------------------------------- */
@@ -396,51 +472,39 @@ h2 {
 
 .band-inner {
   padding-top: 72px;
-  padding-bottom: 72px;
+  padding-bottom: 80px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 36px;
 }
 
 .section-head {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
 }
 
 .project {
   display: flex;
   flex-wrap: wrap;
-  gap: 32px;
+  gap: 40px;
   align-items: flex-start;
 }
 
 .project-copy {
-  flex: 1 1 360px;
+  flex: 1 1 340px;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
 }
 
 .project-lede {
   font-size: 18px;
   color: var(--sub);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-}
-
-.chip {
-  padding: 6px 10px;
-  border: 1px solid var(--line2);
-  border-radius: 4px;
-  color: var(--sub);
+  max-width: 48ch;
 }
 
 .features {
@@ -448,13 +512,18 @@ h2 {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   color: var(--sub);
 }
 
 .features li {
   display: flex;
   gap: 12px;
+}
+
+.features b {
+  font-weight: 500;
+  color: var(--text);
 }
 
 .features-mark {
@@ -473,30 +542,67 @@ h2 {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 /* ---------------------------------------------------------------------------
-   Install panel
+   Install panel: numbered steps, versions on the head, the guide in the foot
 --------------------------------------------------------------------------- */
 
 .install {
-  flex: 1 1 440px;
+  flex: 1 1 460px;
   min-width: 0;
   overflow: hidden;
   /* Keeps the heading clear of the top edge when a #install link lands here. */
   scroll-margin-top: 24px;
 }
 
+.install-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.install-head h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.step { border-bottom: 1px solid var(--line); }
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px 0;
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.step-title {
+  font-weight: 500;
+  font-size: 15px;
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--line);
-  padding: 0 8px;
+  padding: 4px 8px 0;
 }
 
 .tab {
-  min-height: 48px;
-  padding: 0 16px;
+  min-height: 44px;
+  padding: 0 14px;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -505,32 +611,42 @@ h2 {
   font-size: 13px;
 }
 
+.tab:hover { color: var(--text); }
+
 .tab[aria-selected='true'] {
   color: var(--text);
   border-bottom-color: var(--accent);
 }
 
-.install-code {
+.code {
   overflow-x: auto;
-  padding: 24px;
+  padding: 18px 20px 20px;
+  scrollbar-color: var(--line2) transparent;
+  scrollbar-width: thin;
 }
 
-.install-code pre {
+.code pre {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.7;
   white-space: pre;
 }
 
-.install-foot {
+/* The note and the Copy button for the block above. */
+.code-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px 16px 24px;
-  border-top: 1px solid var(--line);
+  padding: 0 16px 18px 20px;
+}
+
+.step-note {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 56ch;
 }
 
 .copy {
@@ -542,6 +658,24 @@ h2 {
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
+}
+
+.copy:hover { border-color: var(--accent); }
+
+.install-foot {
+  display: flex;
+  align-items: center;
+  padding: 4px 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.install-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 /* ---------------------------------------------------------------------------
@@ -559,7 +693,19 @@ h2 {
   color: var(--muted);
 }
 
-.footer a { color: var(--sub); }
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sub);
+  text-underline-offset: 4px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

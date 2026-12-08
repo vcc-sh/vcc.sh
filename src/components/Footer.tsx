@@ -1,11 +1,19 @@
 import { GITHUB_URL } from '../links.ts'
+import { PROJECTS } from '../projects.ts'
 
 export function Footer() {
+  const first = PROJECTS[0]
+
   return (
     <footer className="band">
       <div className="footer container">
         <span>&copy; vcc.sh {new Date().getFullYear()}</span>
-        <a href={GITHUB_URL}>GitHub</a>
+        <nav aria-label="Footer">
+          <a href={GITHUB_URL}>GitHub</a>
+          <a href={first.docsUrl}>Docs</a>
+          <a href={first.releasesUrl}>Releases</a>
+          <a href={`${first.sourceUrl}/issues`}>Report an issue</a>
+        </nav>
       </div>
     </footer>
   )

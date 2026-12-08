@@ -18,6 +18,8 @@ Node is pinned in `.node-version`; CI and Cloudflare's builds both read it.
 
 - `src/projects.ts` lists the projects. Adding an entry there creates both the
   project's card on the rail in the hero and the section that card links to.
+  Each entry carries its latest `version` and `released` date by hand, shown in
+  the hero and on the install panel, so update them when a release ships.
 - `src/style.css` defines five colour schemes (`amber`, `phosphor`,
   `blueprint`, `copper`, `ultraviolet`), each in a light and a dark tone, as
   CSS custom properties.
@@ -25,9 +27,6 @@ Node is pinned in `.node-version`; CI and Cloudflare's builds both read it.
   attribute on `<html>` in both `index.html` and `public/404.html`.
 - Light or dark follows the visitor's system setting. A small inline script in
   each of those two files applies it before first paint.
-- Copy in square brackets, such as `[LICENSE]` or `[FEATURE ONE]`, is a
-  placeholder waiting on real project details. `grep -rn '\[[A-Z]' src` lists
-  them.
 
 ## CI
 

@@ -7,25 +7,32 @@ export function Hero() {
   return (
     <section id="top" className="hero container">
       <div className="hero-copy">
-        <div className="eyebrow eyebrow-accent">Open-source infrastructure tools</div>
         <h1>Put power to your projects.</h1>
         <p className="lede">
-          We publish open-source tools for running infrastructure from Kubernetes. The first is
-          unifi-operator, which manages a UniFi network as custom resources.
+          vcc.sh publishes open-source tools for running infrastructure from Kubernetes. The
+          first, <b>{first.name}</b>, manages a UniFi network as custom resources: declare it,
+          commit it, and the controller is kept in line.
         </p>
         <div className="actions">
           <a href={`#${installAnchor(first)}`} className="button button-primary">
             Install {first.name}
           </a>
           <a href={GITHUB_URL} className="button button-secondary">
-            Source on GitHub
+            vcc-sh on GitHub
           </a>
+          <span className="meta">
+            {first.version} · released {first.released}
+          </span>
         </div>
       </div>
 
       <nav id="rail" className="rail" aria-label="Projects">
         <div className="rail-line">
-          <span>VCC</span>
+          <span className="rail-label">VCC</span>
+          <span className="rail-gloss">
+            supply rail · {PROJECTS.length === 1 ? 'one project' : `${PROJECTS.length} projects`},
+            more taps as they ship
+          </span>
           <span className="rail-trace" aria-hidden="true" />
           <span className="led" aria-hidden="true" />
         </div>
@@ -39,6 +46,11 @@ export function Hero() {
                   {project.name}
                 </div>
                 <div className="tap-body">{project.summary}</div>
+                <div className="tap-meta">
+                  <span className="tap-status">{project.status}</span>
+                  <span>{project.requires}</span>
+                  <span>{project.license}</span>
+                </div>
               </a>
             </li>
           ))}
