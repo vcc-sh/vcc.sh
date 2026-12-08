@@ -29,7 +29,7 @@ function yamlLine(line: string): Token[] {
       else if (num) tokens.push(['tok-num', text])
       else if (space) tokens.push([null, text])
       else if (text === ':') tokens.push(['tok-punct', text])
-      else tokens.push([null, text])
+      else tokens.push(['tok-val', text])
     }
   }
   if (trailing) tokens.push(['tok-cmt', trailing])
@@ -49,6 +49,10 @@ function shLine(line: string, first: boolean): Token[] {
     else if (!sawCommand) {
       tokens.push(['tok-cmd', text])
       sawCommand = true
+    } else if (text.includes('=')) {
+      // name=value, as in --set a.b=true: the value is a string.
+      const at = text.indexOf('=')
+      tokens.push([null, text.slice(0, at)], ['tok-punct', '='], ['tok-val', text.slice(at + 1)])
     } else tokens.push([null, text])
   }
   return tokens

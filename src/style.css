@@ -708,13 +708,17 @@ h2 {
   color: var(--sub);
 }
 
-/* Syntax tokens from src/highlight.tsx: keys and commands in the text
-   colour, strings and flags in the accent, everything else recedes. */
-.tok-key, .tok-cmd, .tok-num, .tok-bool { color: var(--text); }
+/* Syntax tokens from src/highlight.tsx, coloured with the scheme swatches
+   so code is its own layer under the amber chrome: keys blue, strings
+   green, numbers violet, booleans copper; commands green, flags blue.
+   Each swatch has a light-tone value, so this holds in both tones. */
+.tok-key, .tok-flag { color: var(--sw-blueprint); }
+.tok-val, .tok-str, .tok-cmd { color: var(--sw-phosphor); }
 .tok-cmd { font-weight: 500; }
-.tok-str, .tok-flag { color: var(--accent); }
-.tok-punct, .tok-doc, .tok-cont { color: var(--dim); }
-.tok-cmt { color: var(--dim); font-style: italic; }
+.tok-num { color: var(--sw-ultraviolet); }
+.tok-bool { color: var(--sw-copper); }
+.tok-punct, .tok-doc, .tok-cont { color: var(--muted); }
+.tok-cmt { color: var(--muted); font-style: italic; }
 
 /* The note and the Copy button for the block above. */
 .code-foot {
