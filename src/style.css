@@ -705,7 +705,16 @@ h2 {
   font-size: 13.5px;
   line-height: 1.7;
   white-space: pre;
+  color: var(--sub);
 }
+
+/* Syntax tokens from src/highlight.tsx: keys and commands in the text
+   colour, strings and flags in the accent, everything else recedes. */
+.tok-key, .tok-cmd, .tok-num, .tok-bool { color: var(--text); }
+.tok-cmd { font-weight: 500; }
+.tok-str, .tok-flag { color: var(--accent); }
+.tok-punct, .tok-doc, .tok-cont { color: var(--dim); }
+.tok-cmt { color: var(--dim); font-style: italic; }
 
 /* The note and the Copy button for the block above. */
 .code-foot {
