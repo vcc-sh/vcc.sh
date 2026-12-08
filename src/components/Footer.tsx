@@ -3,6 +3,7 @@ import { PROJECTS } from '../projects.ts'
 
 export function Footer() {
   const first = PROJECTS[0]
+  const release = first.release
 
   return (
     <footer className="band">
@@ -10,8 +11,8 @@ export function Footer() {
         <span>&copy; vcc.sh {new Date().getFullYear()}</span>
         <nav aria-label="Footer">
           <a href={GITHUB_URL}>GitHub</a>
-          <a href={first.docsUrl}>Docs</a>
-          <a href={first.releasesUrl}>Releases</a>
+          {release && <a href={release.docsUrl}>Docs</a>}
+          {release && <a href={release.releasesUrl}>Releases</a>}
           <a href={`${first.sourceUrl}/issues`}>Report an issue</a>
         </nav>
       </div>

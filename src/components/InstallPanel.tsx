@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { installAnchor, type Project, type Snippet } from '../projects.ts'
+import { installAnchor, type Project, type Release, type Snippet } from '../projects.ts'
 
 type CopyState = 'idle' | 'copied' | 'selected'
 
@@ -103,8 +103,8 @@ function Step({
   )
 }
 
-export function InstallPanel({ project }: { project: Project }) {
-  const { install, connect, declare } = project
+export function InstallPanel({ project, release }: { project: Project; release: Release }) {
+  const { install, connect, declare } = release
   const anchor = installAnchor(project)
   const [open, setOpen] = useState(1)
   const [active, setActive] = useState(install[0].id)
@@ -132,7 +132,7 @@ export function InstallPanel({ project }: { project: Project }) {
       <div className="install-head">
         <h3>Install {project.name}</h3>
         <span className="meta">
-          {project.version} · Helm 3 · {project.requires}
+          {release.version} · Helm 3 · {project.requires}
         </span>
       </div>
 
@@ -177,7 +177,7 @@ export function InstallPanel({ project }: { project: Project }) {
       </Step>
 
       <div className="install-foot">
-        <a href={project.installGuideUrl}>Full install guide, including Sealed Secrets and SOPS</a>
+        <a href={release.installGuideUrl}>Full install guide, including Sealed Secrets and SOPS</a>
       </div>
     </div>
   )

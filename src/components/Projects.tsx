@@ -1,5 +1,6 @@
 import { PROJECTS } from '../projects.ts'
 import { InstallPanel } from './InstallPanel.tsx'
+import { PlanPanel } from './PlanPanel.tsx'
 
 export function Projects() {
   return PROJECTS.map((project) => (
@@ -28,12 +29,16 @@ export function Projects() {
             </ul>
             <div className="project-links">
               <a href={project.sourceUrl}>Source on GitHub</a>
-              <a href={project.docsUrl}>Read the docs</a>
-              <a href={project.releasesUrl}>Releases</a>
+              {project.release && <a href={project.release.docsUrl}>Read the docs</a>}
+              {project.release && <a href={project.release.releasesUrl}>Releases</a>}
             </div>
             {project.disclaimer && <p className="fineprint">{project.disclaimer}</p>}
           </div>
-          <InstallPanel project={project} />
+          {project.release ? (
+            <InstallPanel project={project} release={project.release} />
+          ) : (
+            project.plan && <PlanPanel project={project} plan={project.plan} />
+          )}
         </div>
       </div>
     </section>

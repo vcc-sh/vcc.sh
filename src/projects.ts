@@ -18,6 +18,28 @@ export interface Feature {
   text: string
 }
 
+export interface Release {
+  /** Latest release tag and its date, as shown on the hero and the panel. */
+  version: string
+  released: string
+  docsUrl: string
+  installGuideUrl: string
+  releasesUrl: string
+  /** Step 1: one tab per way of installing. */
+  install: Snippet[]
+  /** Step 2: what the operator needs before it can do anything. */
+  connect: Snippet
+  /** Step 3: a first resource. */
+  declare: Snippet
+}
+
+export interface Plan {
+  /** What the first release will cover, as the kinds it ships. */
+  kinds: string[]
+  /** Short facts about the design, one line each. */
+  notes: string[]
+}
+
 export interface Project {
   /** Anchor of the project's section, so keep it URL-safe. */
   id: string
@@ -26,10 +48,7 @@ export interface Project {
   label: string
   /** The API group and version its resources live under. */
   apiGroup: string
-  /** Latest release tag and its date, as shown on the hero and the panel. */
-  version: string
-  released: string
-  /** Maturity, in a word the visitor can act on. */
+  /** Maturity, in a word the visitor can act on: "pre-1.0", "planned". */
   status: string
   /** What the project needs on the other end. */
   requires: string
@@ -39,17 +58,11 @@ export interface Project {
   description: string
   features: Feature[]
   sourceUrl: string
-  docsUrl: string
-  installGuideUrl: string
-  releasesUrl: string
   /** Trademark or affiliation note, if the project needs one. */
   disclaimer?: string
-  /** Step 1: one tab per way of installing. */
-  install: Snippet[]
-  /** Step 2: what the operator needs before it can do anything. */
-  connect: Snippet
-  /** Step 3: a first resource. */
-  declare: Snippet
+  /** A released project has an install panel; a planned one has a plan. */
+  release?: Release
+  plan?: Plan
 }
 
 export const PROJECTS: Project[] = [
@@ -58,8 +71,6 @@ export const PROJECTS: Project[] = [
     name: 'unifi-operator',
     label: 'Kubernetes operator',
     apiGroup: 'network.unifi.vcc.sh/v1alpha1',
-    version: 'v0.1.3',
-    released: '7 Dec 2026',
     status: 'pre-1.0',
     requires: 'UniFi Network 10.1+',
     license: 'Apache-2.0',
@@ -82,89 +93,144 @@ export const PROJECTS: Project[] = [
       },
     ],
     sourceUrl: 'https://github.com/vcc-sh/unifi-operator',
-    docsUrl: 'https://vcc-sh.github.io/unifi-operator/',
-    installGuideUrl: 'https://vcc-sh.github.io/unifi-operator/getting-started/',
-    releasesUrl: 'https://github.com/vcc-sh/unifi-operator/releases',
     disclaimer:
       'Not affiliated with or endorsed by Ubiquiti. UniFi is a trademark of Ubiquiti Inc.',
-    install: [
+    release: {
+      version: 'v0.1.3',
+      released: '7 Dec 2026',
+      docsUrl: 'https://vcc-sh.github.io/unifi-operator/',
+      installGuideUrl: 'https://vcc-sh.github.io/unifi-operator/getting-started/',
+      releasesUrl: 'https://github.com/vcc-sh/unifi-operator/releases',
+      install: [
+        {
+          id: 'helm',
+          label: 'helm',
+          note: 'Installs the CRDs, RBAC and the operator. Add --version to pin a release.',
+          code: `helm install unifi-operator \\
+    oci://ghcr.io/vcc-sh/charts/unifi-operator \\
+    --namespace unifi-system \\
+    --create-namespace`,
+        },
+        {
+          id: 'monitoring',
+          label: 'helm + monitoring',
+          note: 'The same install with the ServiceMonitor, Grafana dashboard and alert rules the chart ships. Needs the Prometheus Operator CRDs (kube-prometheus-stack).',
+          code: `helm install unifi-operator \\
+    oci://ghcr.io/vcc-sh/charts/unifi-operator \\
+    --namespace unifi-system \\
+    --create-namespace \\
+    --set monitoring.serviceMonitor.enabled=true \\
+    --set monitoring.dashboard.enabled=true \\
+    --set monitoring.prometheusRule.enabled=true`,
+        },
+        {
+          id: 'kubectl',
+          label: 'kubectl',
+          note: 'The same install without Helm, from the latest release.',
+          code: `kubectl apply -f \\
+    https://github.com/vcc-sh/unifi-operator/releases/latest/download/install.yaml`,
+        },
+      ],
+      connect: {
+        id: 'connect',
+        label: 'Connect a console',
+        note: 'The key comes from the console’s Integrations page. Ready=True on the ProviderConfig means the operator reached the console; the cluster must reach it on port 443.',
+        code: `apiVersion: v1
+  kind: Secret
+  metadata: { name: unifi-console, namespace: unifi-system }
+  stringData:
+    api-key: "<key from the console's Integrations page>"
+  ---
+  apiVersion: unifi.vcc.sh/v1alpha1
+  kind: ProviderConfig
+  metadata: { name: default, namespace: unifi-system }
+  spec:
+    console: https://192.0.2.1
+    insecureSkipVerify: true   # factory self-signed certificate
+    apiKeySecretRef: { name: unifi-console, key: api-key }`,
+      },
+      declare: {
+        id: 'network',
+        label: 'Declare a network',
+        note: 'A VLAN the operator creates on the console and keeps in line. Rename it in the UI and UpToDate flips to False until the operator writes it back.',
+        code: `apiVersion: network.unifi.vcc.sh/v1alpha1
+  kind: Network
+  metadata:
+    name: iot
+    namespace: unifi-system
+  spec:
+    managementPolicies: ["*"]
+    forProvider:
+      name: IoT
+      enabled: true
+      management: GATEWAY
+      vlanId: 30
+      isolationEnabled: true
+      internetAccessEnabled: true
+      mdnsForwardingEnabled: true
+      zoneRef: { name: iot }
+      ipv4Configuration:
+        autoScaleEnabled: false
+        hostIpAddress: 10.0.30.1
+        prefixLength: 24
+        dhcpConfiguration:
+          mode: SERVER
+          ipAddressRange: { start: 10.0.30.100, stop: 10.0.30.250 }
+          leaseTimeSeconds: 86400
+          pingConflictDetectionEnabled: true
+          dnsServerIpAddressesOverride: [10.0.30.1]`,
+      },
+    },
+  },
+  {
+    id: 'truenas-operator',
+    name: 'truenas-operator',
+    label: 'Kubernetes operator',
+    apiGroup: 'truenas.vcc.sh/v1alpha1',
+    status: 'planned',
+    requires: 'TrueNAS 25.10+',
+    license: 'Apache-2.0',
+    summary:
+      'Datasets, shares, users, tasks and VMs on a TrueNAS box as custom resources. Designed; built the way unifi-operator is.',
+    description:
+      'The same shape as unifi-operator, for TrueNAS: a generated API crate, a CLI and an operator that reconciles configuration declared as custom resources and reports drift. Datasets, replication, cron jobs, users, shares and VMs stop being hand edits in the UI and live in Git.',
+    features: [
       {
-        id: 'helm',
-        label: 'helm',
-        note: 'Installs the CRDs, RBAC and the operator. Add --version to pin a release.',
-        code: `helm install unifi-operator \\
-  oci://ghcr.io/vcc-sh/charts/unifi-operator \\
-  --namespace unifi-system \\
-  --create-namespace`,
+        lead: 'Every collection and settings service.',
+        text: 'Generated from the TrueNAS API description itself, so each collection and each settings service becomes a kind under truenas.vcc.sh, with the same Crossplane-style field shapes and UpToDate drift condition as unifi-operator.',
       },
       {
-        id: 'monitoring',
-        label: 'helm + monitoring',
-        note: 'The same install with the ServiceMonitor, Grafana dashboard and alert rules the chart ships. Needs the Prometheus Operator CRDs (kube-prometheus-stack).',
-        code: `helm install unifi-operator \\
-  oci://ghcr.io/vcc-sh/charts/unifi-operator \\
-  --namespace unifi-system \\
-  --create-namespace \\
-  --set monitoring.serviceMonitor.enabled=true \\
-  --set monitoring.dashboard.enabled=true \\
-  --set monitoring.prometheusRule.enabled=true`,
+        lead: 'Nothing destructive by default.',
+        text: 'Deleting a Dataset never destroys data unless the resource asks for it three times: the deletion policy, the management policy and explicit delete options.',
       },
       {
-        id: 'kubectl',
-        label: 'kubectl',
-        note: 'The same install without Helm, from the latest release.',
-        code: `kubectl apply -f \\
-  https://github.com/vcc-sh/unifi-operator/releases/latest/download/install.yaml`,
+        lead: 'Actions stay actions.',
+        text: 'Scrubs, replication runs and reboots never become resources. truenasctl triggers them, and exports an existing box as YAML to adopt it as-is.',
       },
     ],
-    connect: {
-      id: 'connect',
-      label: 'Connect a console',
-      note: 'The key comes from the console’s Integrations page. Ready=True on the ProviderConfig means the operator reached the console; the cluster must reach it on port 443.',
-      code: `apiVersion: v1
-kind: Secret
-metadata: { name: unifi-console, namespace: unifi-system }
-stringData:
-  api-key: "<key from the console's Integrations page>"
----
-apiVersion: unifi.vcc.sh/v1alpha1
-kind: ProviderConfig
-metadata: { name: default, namespace: unifi-system }
-spec:
-  console: https://192.0.2.1
-  insecureSkipVerify: true   # factory self-signed certificate
-  apiKeySecretRef: { name: unifi-console, key: api-key }`,
-    },
-    declare: {
-      id: 'network',
-      label: 'Declare a network',
-      note: 'A VLAN the operator creates on the console and keeps in line. Rename it in the UI and UpToDate flips to False until the operator writes it back.',
-      code: `apiVersion: network.unifi.vcc.sh/v1alpha1
-kind: Network
-metadata:
-  name: iot
-  namespace: unifi-system
-spec:
-  managementPolicies: ["*"]
-  forProvider:
-    name: IoT
-    enabled: true
-    management: GATEWAY
-    vlanId: 30
-    isolationEnabled: true
-    internetAccessEnabled: true
-    mdnsForwardingEnabled: true
-    zoneRef: { name: iot }
-    ipv4Configuration:
-      autoScaleEnabled: false
-      hostIpAddress: 10.0.30.1
-      prefixLength: 24
-      dhcpConfiguration:
-        mode: SERVER
-        ipAddressRange: { start: 10.0.30.100, stop: 10.0.30.250 }
-        leaseTimeSeconds: 86400
-        pingConflictDetectionEnabled: true
-        dnsServerIpAddressesOverride: [10.0.30.1]`,
+    sourceUrl: 'https://github.com/vcc-sh/truenas-operator',
+    disclaimer:
+      'Not affiliated with or endorsed by iXsystems. TrueNAS is a trademark of iXsystems,\u00a0Inc.',
+    plan: {
+      kinds: [
+        'Dataset',
+        'SnapshotTask',
+        'Replication',
+        'CronTask',
+        'User',
+        'Group',
+        'SystemService',
+        'SshSettings',
+        'SmbShare',
+        'NfsShare',
+        'Vm',
+        'VmDevice',
+      ],
+      notes: [
+        'Targets the versioned JSON-RPC API that TrueNAS 25.10 serves; the deprecated REST API is never used.',
+        'Long-lived configuration only. Per-volume provisioning for workloads stays with democratic-csi.',
+        'Kinds that collide with built-in Kubernetes names are renamed: SystemService and CronTask.',
+      ],
     },
   },
 ]

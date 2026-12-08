@@ -3,6 +3,7 @@ import { installAnchor, PROJECTS } from '../projects.ts'
 
 export function Hero() {
   const first = PROJECTS[0]
+  const release = first.release
 
   return (
     <section id="top" className="hero container">
@@ -20,9 +21,11 @@ export function Hero() {
           <a href={GITHUB_URL} className="button button-secondary">
             vcc-sh on GitHub
           </a>
-          <span className="meta">
-            {first.version} · released {first.released}
-          </span>
+          {release && (
+            <span className="meta">
+              {release.version} · released {release.released}
+            </span>
+          )}
         </div>
       </div>
 
@@ -34,7 +37,7 @@ export function Hero() {
         </div>
         <ul className="rail-taps">
           {PROJECTS.map((project) => (
-            <li key={project.id} className="tap">
+            <li key={project.id} className={project.release ? 'tap' : 'tap tap-planned'}>
               <span className="tap-drop" aria-hidden="true" />
               <a href={`#${project.id}`} className="tap-card">
                 <div className="tap-title">
