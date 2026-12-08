@@ -27,3 +27,6 @@ dist-ssr
 .superpowers/
 
 .env
+
+# Design-review tooling: critique snapshots and the live-server scratch dir.
+.impeccable/

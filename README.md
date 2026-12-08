@@ -18,16 +18,20 @@ Node is pinned in `.node-version`; CI and Cloudflare's builds both read it.
 
 - `src/projects.ts` lists the projects. Adding an entry there creates both the
   project's card on the rail in the hero and the section that card links to.
+  An entry with a `release` gets a lit card and the install panel, and carries
+  its latest `version` and `released` date by hand, so update them when a
+  release ships. An entry with a `plan` instead is a planned project: an unlit
+  card on the rail and a panel saying what the first release will cover.
 - `src/style.css` defines five colour schemes (`amber`, `phosphor`,
   `blueprint`, `copper`, `ultraviolet`), each in a light and a dark tone, as
   CSS custom properties.
 - The site ships the `amber` scheme. To change it, edit the `data-scheme`
   attribute on `<html>` in both `index.html` and `public/404.html`.
-- Light or dark follows the visitor's system setting. A small inline script in
-  each of those two files applies it before first paint.
-- Copy in square brackets, such as `[LICENSE]` or `[FEATURE ONE]`, is a
-  placeholder waiting on real project details. `grep -rn '\[[A-Z]' src` lists
-  them.
+- Light or dark follows the visitor's system setting until they pick one with
+  the toggle in the header, which cycles system, light and dark and keeps the
+  choice in localStorage under `theme`. A small inline script in each of those
+  two files applies it before first paint; `src/hooks/useTheme.tsx` owns it
+  from then on.
 
 ## CI
 

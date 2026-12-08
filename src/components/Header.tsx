@@ -1,5 +1,6 @@
 import { GITHUB_URL } from '../links.ts'
 import { installAnchor, PROJECTS } from '../projects.ts'
+import { ThemeToggle } from './ThemeToggle.tsx'
 
 export function Header() {
   return (
@@ -17,8 +18,11 @@ export function Header() {
         </a>
         <nav className="nav">
           <a href="#rail">Projects</a>
-          <a href={`#${installAnchor(PROJECTS[0])}`}>Install</a>
+          <a href={`#${installAnchor(PROJECTS.find((project) => project.release) ?? PROJECTS[0])}`}>
+            Install
+          </a>
           <a href={GITHUB_URL}>GitHub</a>
+          <ThemeToggle />
         </nav>
       </header>
     </div>
