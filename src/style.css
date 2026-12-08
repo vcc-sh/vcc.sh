@@ -7,8 +7,9 @@
    data-scheme is written by hand in index.html and public/404.html. The site
    ships Amber Rail; to switch, set it there to any scheme defined below
    (amber, phosphor, blueprint, copper, ultraviolet). data-theme follows the
-   visitor's system preference: the script in index.html sets it before first
-   paint and src/hooks/useSystemTheme.ts keeps it current.
+   visitor's system preference, or the choice they made with the header's
+   toggle: the script in index.html sets it before first paint and
+   src/hooks/useTheme.tsx keeps it current.
 
    :root carries Amber Rail / dark, which is also what renders if that script
    never runs. public/404.html holds a copy of the subset it needs.
@@ -273,6 +274,27 @@ h2 {
   background: var(--panel);
 }
 
+/* Steps system -> light -> dark; see src/components/ThemeToggle.tsx. */
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: none;
+  color: var(--sub);
+  transition: color 0.18s ease-out, border-color 0.18s ease-out, background 0.18s ease-out;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--text);
+  background: var(--panel);
+}
+
 /* ---------------------------------------------------------------------------
    Hero
 --------------------------------------------------------------------------- */
@@ -362,8 +384,6 @@ h2 {
   color: var(--text);
   letter-spacing: 0.08em;
 }
-
-.rail-gloss { color: var(--dim); }
 
 .rail-trace {
   flex: 1;
@@ -456,7 +476,6 @@ h2 {
     padding-bottom: 64px;
     gap: 48px;
   }
-  .rail-gloss { display: none; }
   .rail-taps {
     padding: 0 12px 0 32px;
     grid-template-columns: minmax(0, 1fr);
@@ -576,11 +595,27 @@ h2 {
 
 .step { border-bottom: 1px solid var(--line); }
 
+/* The heading is the control: one step is open at a time, the others show
+   only their heading and a chevron. */
 .step-head {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 20px 0;
+  min-height: 52px;
+  padding: 0 16px 0 20px;
+  background: none;
+  border: none;
+  color: var(--text);
+  text-align: left;
+  transition: background 0.18s ease-out;
+}
+
+.step-head:hover { background: var(--bg); }
+
+.step-head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .step-num {
@@ -590,14 +625,25 @@ h2 {
 }
 
 .step-title {
+  flex: 1;
   font-weight: 500;
   font-size: 15px;
 }
 
+.step-chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.18s ease-out;
+}
+
+.step-head[aria-expanded='true'] .step-chevron { transform: rotate(180deg); }
+
+.step-body { padding-bottom: 0; }
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  padding: 4px 8px 0;
+  padding: 0 8px;
 }
 
 .tab {
@@ -620,7 +666,7 @@ h2 {
 
 .code {
   overflow-x: auto;
-  padding: 18px 20px 20px;
+  padding: 14px 20px 20px;
   scrollbar-color: var(--line2) transparent;
   scrollbar-width: thin;
 }
@@ -705,6 +751,14 @@ h2 {
   min-height: 44px;
   color: var(--sub);
   text-underline-offset: 4px;
+}
+
+/* Set by the toggle for 200ms so a tone change fades instead of flashing. */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

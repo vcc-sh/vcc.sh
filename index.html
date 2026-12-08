@@ -14,10 +14,19 @@
 <body>
 <script>
   ;(function () {
-    // Runs before first paint so a visitor who prefers light never sees the
-    // dark palette flash first. public/404.html carries the same script.
-    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    // Runs before first paint so the page never flashes the wrong tone. A
+    // choice made with the header's toggle is kept in localStorage under
+    // `theme`; without one, the system preference decides. public/404.html
+    // carries the same script.
+    var theme = 'system'
+    try {
+      var stored = localStorage.getItem('theme')
+      if (stored === 'light' || stored === 'dark' || stored === 'system') theme = stored
+    } catch (e) {}
+    if (theme === 'system') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    document.documentElement.dataset.theme = theme
   })()
 </script>
 <div id="root"></div>

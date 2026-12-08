@@ -25,8 +25,11 @@ Node is pinned in `.node-version`; CI and Cloudflare's builds both read it.
   CSS custom properties.
 - The site ships the `amber` scheme. To change it, edit the `data-scheme`
   attribute on `<html>` in both `index.html` and `public/404.html`.
-- Light or dark follows the visitor's system setting. A small inline script in
-  each of those two files applies it before first paint.
+- Light or dark follows the visitor's system setting until they pick one with
+  the toggle in the header, which cycles system, light and dark and keeps the
+  choice in localStorage under `theme`. A small inline script in each of those
+  two files applies it before first paint; `src/hooks/useTheme.tsx` owns it
+  from then on.
 
 ## CI
 

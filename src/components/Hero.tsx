@@ -29,10 +29,6 @@ export function Hero() {
       <nav id="rail" className="rail" aria-label="Projects">
         <div className="rail-line">
           <span className="rail-label">VCC</span>
-          <span className="rail-gloss">
-            supply rail · {PROJECTS.length === 1 ? 'one project' : `${PROJECTS.length} projects`},
-            more taps as they ship
-          </span>
           <span className="rail-trace" aria-hidden="true" />
           <span className="led" aria-hidden="true" />
         </div>
