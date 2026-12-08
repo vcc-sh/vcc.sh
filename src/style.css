@@ -81,6 +81,9 @@
   --button: #ffb224;
   --on-button: #1a1c1a;
   --selection: rgba(196, 122, 0, 0.22);
+  /* Hover: a lifted, amber-tinted shadow rather than a bloom, so a card or
+     button still answers the pointer on paper. */
+  --glow-strong: 0 4px 20px rgba(196, 122, 0, 0.32);
 }
 
 :root[data-scheme='phosphor'][data-theme='dark'] {
