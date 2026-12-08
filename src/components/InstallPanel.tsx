@@ -1,4 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { highlight } from '../highlight.tsx'
 import { installAnchor, type Project, type Release, type Snippet } from '../projects.ts'
 
 type CopyState = 'idle' | 'copied' | 'selected'
@@ -26,7 +27,7 @@ function CodeBlock({ snippet, name }: { snippet: Snippet; name: string }) {
     <>
       <div className="code">
         <pre ref={pre} tabIndex={0} aria-label={name}>
-          {snippet.code}
+          {highlight(snippet.code, snippet.lang)}
         </pre>
       </div>
       <div className="code-foot">

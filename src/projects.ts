@@ -5,8 +5,11 @@
 // `version` and `released` are written by hand on each release: the page is
 // static and makes no requests of its own.
 
+export type Lang = 'yaml' | 'sh'
+
 export interface Snippet {
   id: string
+  lang: Lang
   label: string
   note: string
   code: string
@@ -104,81 +107,86 @@ export const PROJECTS: Project[] = [
       install: [
         {
           id: 'helm',
+          lang: 'sh',
           label: 'helm',
           note: 'Installs the CRDs, RBAC and the operator. Add --version to pin a release.',
           code: `helm install unifi-operator \\
-    oci://ghcr.io/vcc-sh/charts/unifi-operator \\
-    --namespace unifi-system \\
-    --create-namespace`,
+  oci://ghcr.io/vcc-sh/charts/unifi-operator \\
+  --namespace unifi-system \\
+  --create-namespace`,
         },
         {
           id: 'monitoring',
+          lang: 'sh',
           label: 'helm + monitoring',
           note: 'The same install with the ServiceMonitor, Grafana dashboard and alert rules the chart ships. Needs the Prometheus Operator CRDs (kube-prometheus-stack).',
           code: `helm install unifi-operator \\
-    oci://ghcr.io/vcc-sh/charts/unifi-operator \\
-    --namespace unifi-system \\
-    --create-namespace \\
-    --set monitoring.serviceMonitor.enabled=true \\
-    --set monitoring.dashboard.enabled=true \\
-    --set monitoring.prometheusRule.enabled=true`,
+  oci://ghcr.io/vcc-sh/charts/unifi-operator \\
+  --namespace unifi-system \\
+  --create-namespace \\
+  --set monitoring.serviceMonitor.enabled=true \\
+  --set monitoring.dashboard.enabled=true \\
+  --set monitoring.prometheusRule.enabled=true`,
         },
         {
           id: 'kubectl',
+          lang: 'sh',
           label: 'kubectl',
           note: 'The same install without Helm, from the latest release.',
           code: `kubectl apply -f \\
-    https://github.com/vcc-sh/unifi-operator/releases/latest/download/install.yaml`,
+  https://github.com/vcc-sh/unifi-operator/releases/latest/download/install.yaml`,
         },
       ],
       connect: {
         id: 'connect',
+        lang: 'yaml',
         label: 'Connect a console',
         note: 'The key comes from the console’s Integrations page. Ready=True on the ProviderConfig means the operator reached the console; the cluster must reach it on port 443.',
         code: `apiVersion: v1
-  kind: Secret
-  metadata: { name: unifi-console, namespace: unifi-system }
-  stringData:
-    api-key: "<key from the console's Integrations page>"
-  ---
-  apiVersion: unifi.vcc.sh/v1alpha1
-  kind: ProviderConfig
-  metadata: { name: default, namespace: unifi-system }
-  spec:
-    console: https://192.0.2.1
-    insecureSkipVerify: true   # factory self-signed certificate
-    apiKeySecretRef: { name: unifi-console, key: api-key }`,
+kind: Secret
+metadata: { name: unifi-console, namespace: unifi-system }
+stringData:
+  api-key: "<key from the console's Integrations page>"
+---
+apiVersion: unifi.vcc.sh/v1alpha1
+kind: ProviderConfig
+metadata: { name: default, namespace: unifi-system }
+spec:
+  console: https://192.0.2.1
+  insecureSkipVerify: true   # factory self-signed certificate
+  apiKeySecretRef: { name: unifi-console, key: api-key }`,
       },
       declare: {
         id: 'network',
+        lang: 'yaml',
         label: 'Declare a network',
         note: 'A VLAN the operator creates on the console and keeps in line. Rename it in the UI and UpToDate flips to False until the operator writes it back.',
         code: `apiVersion: network.unifi.vcc.sh/v1alpha1
-  kind: Network
-  metadata:
-    name: iot
-    namespace: unifi-system
-  spec:
-    managementPolicies: ["*"]
-    forProvider:
-      name: IoT
-      enabled: true
-      management: GATEWAY
-      vlanId: 30
-      isolationEnabled: true
-      internetAccessEnabled: true
-      mdnsForwardingEnabled: true
-      zoneRef: { name: iot }
-      ipv4Configuration:
-        autoScaleEnabled: false
-        hostIpAddress: 10.0.30.1
-        prefixLength: 24
-        dhcpConfiguration:
-          mode: SERVER
-          ipAddressRange: { start: 10.0.30.100, stop: 10.0.30.250 }
-          leaseTimeSeconds: 86400
-          pingConflictDetectionEnabled: true
-          dnsServerIpAddressesOverride: [10.0.30.1]`,
+kind: Network
+metadata:
+  name: iot
+  namespace: unifi-system
+spec:
+  managementPolicies: ["*"]
+  forProvider:
+    name: IoT
+    enabled: true
+    management: GATEWAY
+    vlanId: 30
+    isolationEnabled: true
+    internetAccessEnabled: true
+    mdnsForwardingEnabled: true
+    zoneRef: { name: iot }
+    ipv4Configuration:
+      autoScaleEnabled: false
+      hostIpAddress: 10.0.30.1
+      prefixLength: 24
+      dhcpConfiguration:
+        mode: SERVER
+        ipAddressRange: { start: 10.0.30.100, stop: 10.0.30.250 }
+        leaseTimeSeconds: 86400
+        pingConflictDetectionEnabled: true
+        dnsServerIpAddressesOverride: [10.0.30.1]`,
       },
     },
   },
