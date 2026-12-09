@@ -174,7 +174,7 @@ export function InstallPanel({ project, release }: { project: Project; release: 
       </Step>
 
       <Step anchor={anchor} number={3} title={declare.label} open={open === 3} onOpen={() => setOpen(3)}>
-        <CodeBlock snippet={declare} name="Network resource" />
+        <CodeBlock snippet={declare} name={`${declare.label} resource`} />
       </Step>
 
       <div className="install-foot">
