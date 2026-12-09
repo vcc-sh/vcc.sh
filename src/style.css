@@ -327,6 +327,8 @@ h2 {
 .lede b {
   font-weight: 500;
   color: var(--text);
+  /* A project name never breaks at its hyphen. */
+  white-space: nowrap;
 }
 
 .actions {

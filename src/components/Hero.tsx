@@ -12,8 +12,9 @@ export function Hero() {
         <h1>Put power to your projects.</h1>
         <p className="lede">
           vcc.sh publishes open-source tools for running infrastructure from Kubernetes.{' '}
-          <b>{first.name}</b> manages a UniFi network and <b>{second.name}</b> a TrueNAS box as
-          custom resources: declare it, commit it, and the operator keeps the other end in line.
+          <b>{first.name}</b> manages a UniFi network; <b>{second.name}</b> manages a TrueNAS box.
+          Describe either as custom resources, commit them to Git, and the operator keeps the real
+          thing in line.
         </p>
         <div className="actions">
           <a href={`#${installAnchor(first)}`} className="button button-primary">
