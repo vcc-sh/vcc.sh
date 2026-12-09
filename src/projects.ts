@@ -195,50 +195,109 @@ spec:
     name: 'truenas-operator',
     label: 'Kubernetes operator',
     apiGroup: 'truenas.vcc.sh/v1alpha1',
-    status: 'planned',
-    requires: 'TrueNAS 25.10+',
+    status: 'pre-1.0',
+    requires: 'TrueNAS 25.10',
     license: 'Apache-2.0',
     summary:
-      'Datasets, shares, users, tasks and VMs on a TrueNAS box as custom resources. Designed; built the way unifi-operator is.',
+      'Datasets, shares, users, tasks, services and apps on a TrueNAS box as custom resources. Adopts an existing box without changing it.',
     description:
-      'The same shape as unifi-operator, for TrueNAS: a generated API crate, a CLI and an operator that reconciles configuration declared as custom resources and reports drift. Datasets, replication, cron jobs, users, shares and VMs stop being hand edits in the UI and live in Git.',
+      'Describe a TrueNAS box as custom resources, commit them to Git, and let the operator keep the box in line. Datasets, replication, cron jobs, users, shares, services and apps stop being hand edits in the UI; drift is a condition on the resource, not a surprise.',
     features: [
       {
-        lead: 'Every collection and settings service.',
-        text: 'Generated from the TrueNAS API description itself, so each collection and each settings service becomes a kind under truenas.vcc.sh, with the same Crossplane-style field shapes and UpToDate drift condition as unifi-operator.',
+        lead: '82 managed kinds.',
+        text: 'Generated from the TrueNAS API document itself, so every collection and settings service is a kind, with Crossplane-style management and deletion policies and an UpToDate drift condition. 67 are verified against a live box; the coverage table says which.',
       },
       {
-        lead: 'Nothing destructive by default.',
-        text: 'Deleting a Dataset never destroys data unless the resource asks for it three times: the deletion policy, the management policy and explicit delete options.',
+        lead: 'Adopt an existing box.',
+        text: 'The companion CLI, truenasctl, exports every object as YAML and imports it as resources that observe before they manage. Nothing is destroyed unless the resource asks for it in three places.',
       },
       {
-        lead: 'Actions stay actions.',
-        text: 'Scrubs, replication runs and reboots never become resources. truenasctl triggers them, and exports an existing box as YAML to adopt it as-is.',
+        lead: 'Observable from day one.',
+        text: 'Prometheus metrics, a Grafana dashboard and alert rules ship in the chart, each behind a flag.',
       },
     ],
     sourceUrl: 'https://github.com/vcc-sh/truenas-operator',
     disclaimer:
-      'Not affiliated with or endorsed by iXsystems. TrueNAS is a trademark of iXsystems,\u00a0Inc.',
-    plan: {
-      kinds: [
-        'Dataset',
-        'SnapshotTask',
-        'Replication',
-        'CronTask',
-        'User',
-        'Group',
-        'SystemService',
-        'SshSettings',
-        'SmbShare',
-        'NfsShare',
-        'Vm',
-        'VmDevice',
+      'Not affiliated with or endorsed by iXsystems. TrueNAS is a trademark of iXsystems, Inc.',
+    release: {
+      version: 'v0.1.0',
+      released: '9 Dec 2026',
+      docsUrl: 'https://vcc-sh.github.io/truenas-operator/',
+      installGuideUrl: 'https://vcc-sh.github.io/truenas-operator/getting-started/',
+      releasesUrl: 'https://github.com/vcc-sh/truenas-operator/releases',
+      install: [
+        {
+          id: 'helm',
+          lang: 'sh',
+          label: 'helm',
+          note: 'Installs the CRDs, RBAC and the operator. Add --version to pin a release.',
+          code: `helm install truenas-operator \\
+  oci://ghcr.io/vcc-sh/charts/truenas-operator \\
+  --namespace truenas-system \\
+  --create-namespace`,
+        },
+        {
+          id: 'monitoring',
+          lang: 'sh',
+          label: 'helm + monitoring',
+          note: 'The same install with the ServiceMonitor, Grafana dashboard and alert rules the chart ships. Needs the Prometheus Operator CRDs (kube-prometheus-stack).',
+          code: `helm install truenas-operator \\
+  oci://ghcr.io/vcc-sh/charts/truenas-operator \\
+  --namespace truenas-system \\
+  --create-namespace \\
+  --set monitoring.serviceMonitor.enabled=true \\
+  --set monitoring.dashboard.enabled=true \\
+  --set monitoring.prometheusRule.enabled=true`,
+        },
+        {
+          id: 'kubectl',
+          lang: 'sh',
+          label: 'kubectl',
+          note: 'The same install without Helm, from the latest release.',
+          code: `kubectl apply -f \\
+  https://github.com/vcc-sh/truenas-operator/releases/latest/download/install.yaml`,
+        },
       ],
-      notes: [
-        'Targets the versioned JSON-RPC API that TrueNAS 25.10 serves; the deprecated REST API is never used.',
-        'Long-lived configuration only. Per-volume provisioning for workloads stays with democratic-csi.',
-        'Kinds that collide with built-in Kubernetes names are renamed: SystemService and CronTask.',
-      ],
+      connect: {
+        id: 'connect',
+        lang: 'yaml',
+        label: 'Connect a box',
+        note: 'An API key bound to a user made for the operator, created under Credentials in the TrueNAS UI; the roles reference in the docs lists what that user needs. Ready=True on the ProviderConfig means the operator reached the box over HTTPS.',
+        code: `apiVersion: v1
+kind: Secret
+metadata: { name: truenas-box, namespace: truenas-system }
+stringData:
+  api-key: "<key created under Credentials in the TrueNAS UI>"
+---
+apiVersion: truenas.vcc.sh/v1alpha1
+kind: ProviderConfig
+metadata: { name: default, namespace: truenas-system }
+spec:
+  url: https://192.0.2.10
+  username: k8s-operator          # the user the key belongs to
+  insecureSkipVerify: true        # factory self-signed certificate
+  apiKeySecretRef: { name: truenas-box, key: api-key }`,
+      },
+      declare: {
+        id: 'dataset',
+        lang: 'yaml',
+        label: 'Declare a dataset',
+        note: 'A dataset the operator creates on the box and keeps in line. Change its compression in the UI and UpToDate flips to False until the operator writes it back. Deleting the resource leaves the data: Orphan is the default, and Delete also needs explicit delete options.',
+        code: `apiVersion: storage.truenas.vcc.sh/v1alpha1
+kind: Dataset
+metadata:
+  name: media
+  namespace: truenas-system
+spec:
+  managementPolicies: ["*"]
+  deletionPolicy: Orphan
+  forProvider:
+    name: tank/media
+    compression: ZSTD
+    atime: "OFF"
+    recordsize: 1M
+    comments: Movies and shows`,
+      },
     },
   },
 ]

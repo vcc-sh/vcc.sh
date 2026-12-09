@@ -3,6 +3,7 @@ import { installAnchor, PROJECTS } from '../projects.ts'
 
 export function Hero() {
   const first = PROJECTS[0]
+  const second = PROJECTS[1]
   const release = first.release
 
   return (
@@ -10,9 +11,9 @@ export function Hero() {
       <div className="hero-copy">
         <h1>Put power to your projects.</h1>
         <p className="lede">
-          vcc.sh publishes open-source tools for running infrastructure from Kubernetes. The
-          first, <b>{first.name}</b>, manages a UniFi network as custom resources: declare it,
-          commit it, and the controller is kept in line.
+          vcc.sh publishes open-source tools for running infrastructure from Kubernetes.{' '}
+          <b>{first.name}</b> manages a UniFi network and <b>{second.name}</b> a TrueNAS box as
+          custom resources: declare it, commit it, and the operator keeps the other end in line.
         </p>
         <div className="actions">
           <a href={`#${installAnchor(first)}`} className="button button-primary">
