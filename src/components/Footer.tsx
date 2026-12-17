@@ -8,7 +8,7 @@ export function Footer() {
   return (
     <footer className="band">
       <div className="footer container">
-        <span>&copy; vcc.sh {new Date().getFullYear()}</span>
+        <span>&copy; {new Date().getFullYear()} The vcc.sh Authors</span>
         <nav aria-label="Footer">
           <a href={GITHUB_URL}>GitHub</a>
           {release && <a href={release.docsUrl}>Docs</a>}
