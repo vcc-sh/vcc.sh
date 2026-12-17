@@ -68,3 +68,10 @@ Previews require signing in with a GitHub account that is a member of the
 
 A branch must contain `wrangler.jsonc` with its `previews` block for the preview
 build to succeed, so branch from an up-to-date `master`.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Copyright The vcc.sh Authors. Contributions are accepted under the same licence, as its section 5
+provides; contributors keep the copyright in what they write.
